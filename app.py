@@ -193,7 +193,7 @@ st.markdown("---")
 
 st.subheader("🔬 Experiment 1: Zuordnen bei gleichen Massen")
 st.caption(f"Alle Massen gleich 1/n (s = 0), {einst.familie}, n = {einst.n}, {einst.instanzen} Instanzen, Zufalls-Seed {einst.seed}. Vergleich: Ungarische Methode (Kuhn-Munkres), "
-           "ein eigenes, von der Simplex-Rechnung unabhängiges Verfahren für die Zuordnung. Die Reihe rechnet mit der Eintrittsregel „steilste“ (größte Abnahme der reduzierten Kosten).")
+           "ein eigenes, von der Simplex-Rechnung unabhängiges Verfahren für die Zuordnung. Die Reihe rechnet mit der Eintrittsregel „steilste“ (Zelle mit den kleinsten reduzierten Kosten: die Regel von Dantzig, nicht Steepest Edge).")
 e1, e2, e3 = st.columns(3)
 e1.metric("Ecke ist Permutationsmatrix", f"{r1['permutation']} von {r1['instanzen']}")
 e2.metric("Wert wie Ungarische Methode", f"{r1['gleicher_wert']} von {r1['instanzen']}")
@@ -204,7 +204,7 @@ getattr(st, kind)(text)
 st.markdown("---")
 st.subheader("🔬 Experiment 2: Massen ungleich machen, Lager spalten")
 st.caption(f"{einst.familie}, n = m = {einst.n}, je Massenungleichheit s eigene {einst.instanzen} Instanzen (unabhängig gezogen), Zufalls-Seed {einst.seed}; "
-           "Mittel über die Instanzen, im linken Diagramm Balken von kleinstem bis größtem Wert. Die Reihe rechnet mit der Eintrittsregel „steilste“.")
+           "Mittel über die Instanzen, im linken Diagramm Balken von kleinstem bis größtem Wert. Die Reihe rechnet mit der Eintrittsregel „steilste“ (Dantzig, nicht Steepest Edge).")
 tabelle = [
     {
         "s": E.s_text(z["s"]),
@@ -269,7 +269,7 @@ st.markdown(
     """
 | Annahme dieser Demo | Was passiert, wenn sie nicht gilt | Wo es weitergeht |
 |---|---|---|
-| **Der optimale Plan ist eine dünne Ecke (höchstens n + m − 1 Einträge), und bei Gleichstand wählt der Löser eine.** | Ein weicher Plan (mit Entropie-Regularisierung) ist dicht und eindeutig und wählt bei Gleichstand (für kleines ε) den optimalen Plan mit größter Entropie, also einen Punkt im Inneren der Fläche. | Sinkhorn-Verfahren, weiche Pläne |
+| **Der optimale Plan ist eine dünne Ecke (höchstens n + m − 1 Einträge), und bei Gleichstand wählt der Löser eine.** | Ein weicher Plan (mit Entropie-Regularisierung) ist dicht und eindeutig; für ε → 0 nähert er sich dem optimalen Plan mit größter Entropie, bei Gleichstand also einem Punkt im Inneren der Fläche. | Sinkhorn-Verfahren, weiche Pläne |
 | **Minimum bei festen Randsummen.** Der billigste Plan, wenn Angebote und Nachfragen vorgegeben sind. | Wer eine alte Matrix an neue Randsummen anpasst, sucht die Matrix mit kleinster Kullback-Leibler-Abweichung (englisch KL divergence) zur alten, nicht die billigste (Projektion statt Minimum). | Matrix abgleichen (Furness, IPF) |
 | **Lager, Kunden und Kosten sind gegeben; der Optimalwert ist das Ende der Rechnung, ein Preis für einen Auftrag.** | Als Abstand zwischen zwei Verteilungen hängt der Wert von Raster und Kostenwahl ab. | Abstände zwischen Verteilungen |
 | **Angebot und Nachfrage sind in der Summe gleich.** | Der Löser lehnt ungleiche Summen mit einer Fehlermeldung ab, die App bietet sie nicht an. Teilbedienung, Strafen und Ausreißer ändern die Aufgabe. | Angebot ungleich Nachfrage |
@@ -289,7 +289,7 @@ with st.expander("⚠️ Annahmen, Grenzen und bekannte Probleme"):
 
 **Grenzen.**
 - Die Zählungen gelten für diese Kostenfamilien, diese Zufallszüge für die Massen und diese Zähleinheit (Instanz); „bei ungleichen Massen nie eine Zuordnung“ wird **nicht** behauptet:
-  Sind die Massen auf beiden Seiten gleich verteilt oder passend vertauscht, kann das Optimum eine Zuordnung ohne Spaltung sein (Gegenbeispiele stehen in der README und in den Tests).
+  Kommen auf beiden Seiten dieselben Mengen vor (auch in anderer Reihenfolge), kann das Optimum eine Zuordnung ohne Spaltung sein (Gegenbeispiele stehen in der README und in den Tests).
 - Ein Innere-Punkte-Verfahren ohne Crossover (Ergebnis in der Mitte der optimalen Fläche statt in einer Ecke) ist nicht gemessen.
 - Welche optimale Ecke ein Löser bei Gleichstand wählt, hängt vom Verfahren, der Regel und der Reihenfolge der Zellen ab; andere Löser und andere Versionen können andere Pläne liefern.
 - Der Rechenaufwand wird nicht verglichen (kein Vergleich mit anderen Verfahren nach Schritten oder Zeit).
@@ -363,8 +363,10 @@ auch jede Mischung $t P_1 + (1 - t) P_2$ ($0 \le t \le 1$) optimal; der Simplex 
     )
     st.markdown(
         r"""
-**Literatur.** Der Satz von Birkhoff und die Dualität des Transportproblems stehen in Lehrbüchern zur Linearen Optimierung; die Demo belegt sie nur an Beispielen und durch den
-Vergleich mit unabhängigen Verfahren in den Tests, nicht durch Nachlesen von Originalquellen (Quelle nicht eingesehen).
+**Literatur.** G. Peyré und M. Cuturi, *Computational Optimal Transport*, [arXiv 1803.00567](https://arxiv.org/abs/1803.00567) (die hier „Satz“ genannten Aussagen heißen dort „Proposition“): Satz 2.1 (gleich viele Lager und Kunden mit gleichen Massen:
+eine Permutationsmatrix ist optimal, Beweis mit dem Satz von Birkhoff), Satz 2.4 (Dualität) und Satz 3.4 (höchstens $n + m - 1$ Einträge in einer Ecke). Die Regel von Bland:
+D. Davis, ORIE 6300 (Cornell), Vorlesung 14. Die dort zitierten Originalarbeiten sind nicht selbst gelesen; die Demo belegt die Sätze nur an Beispielen und durch den Vergleich mit
+unabhängigen Verfahren in den Tests.
         """
     )
 
